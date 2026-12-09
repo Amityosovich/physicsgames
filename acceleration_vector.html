@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רכבת הרים עם לופ</title>
+<meta name="claude:search" content="סימולציה אינטראקטיבית בפיזיקה של קרון רכבת הרים שמשוחרר ממנוחה, יורד במדרון ועובר לופ מעגלי בפארק שעשועים בשקיעה. משנים את גובה השחרור, רדיוס הלופ וזווית המדרון, ומציגים עקבות על רשת משבצות במטרים, וקטורי מהירות בכחול ותאוצה בירוק. Roller coaster loop-the-loop simulator, circular motion, energy conservation, motion diagram.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday, physics lesson
+   IDEA an amusement park at sunset, photographed stroboscopically
+   PICTURE steel coaster with a loop, car and riders, live vectors
+   COLOUR pale sunset and plum land, so blue = velocity and green = acceleration stand alone; crimson track, yellow car
+   TYPE Rubik
+   LAYOUT scene across the page, live values under it, then controls; phone keeps the same order */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1219);--ink:light-dark(#2c1523,#fbeef0);--mute:light-dark(#6d5361,#cbb0bc);--line:light-dark(#e6d5d8,#4a3340);--soft:light-dark(#fdeee6,#2b1b25);--red:light-dark(#b81f3c,#ff7a8c);--v:light-dark(#1257d6,#7fb0ff);--a:light-dark(#0b7a35,#55d685)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(2.5vw,16px)}
+h1{font-size:34px;line-height:1.1;margin:0}h2{font-size:21px;line-height:1.25;margin:0 0 12px}h3{font-size:16px;margin:0}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--soft)}.main,.main:hover{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:500;min-width:92px}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--red);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:16px 12px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+#msg{margin:0;font-weight:500}#msg.bad{color:var(--red)}
+.fig{position:relative;height:clamp(300px,56vw,600px);max-width:1500px;margin:auto;background:#fff1e4;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.run{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;align-items:center;padding-block:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.read{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;padding-block:10px;border-block:1px solid var(--line)}
+.read dt{color:var(--mute);font-size:14px}.read dd{margin:0;font-weight:700;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 36px;padding-block:20px 12px}
+.f label{display:flex;justify-content:space-between;gap:8px}.f output{font-weight:700;white-space:nowrap}
+.tg{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:500;cursor:pointer}.tg input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--c,var(--red))}.tg i{width:34px;height:4px;border-radius:2px;background:var(--c);margin-inline-start:auto}
+.tg i.d{background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 10px)}
+.g{display:flex;align-items:center;gap:10px}
+@media(max-width:860px){.read{grid-template-columns:repeat(3,minmax(0,1fr))}.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){h1{font-size:28px}.ctl{grid-template-columns:minmax(0,1fr)}.run{grid-template-columns:minmax(0,1fr)}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read dd{font-size:17px}}
+</style>
+<div class="w"><header><h1>רכבת הרים עם לופ</h1><p id="msg" aria-live="polite"></p></header></div>
+<div class="fig"><canvas id="c" role="img" aria-label="קרון רכבת הרים על מסלול עם לופ מעגלי, עקבותיו ווקטורי המהירות והתאוצה"></canvas></div>
+<main class="w">
+ <div class="run"><div class="row"><button id="play" class="main">השהיה</button><button id="back">עקבה אחורה</button><button id="fwd">עקבה קדימה</button><button id="reset">חזרה להתחלה</button></div><input id="tm" type="range" min="0" max="1000" value="0" aria-label="זמן בתנועה"></div>
+ <dl class="read"><div><dt>זמן</dt><dd id="rt"></dd></div><div><dt>מיקום x</dt><dd id="rx"></dd></div><div><dt>גובה y</dt><dd id="rh"></dd></div><div><dt>מהירות</dt><dd id="rv" style="color:var(--v)"></dd></div><div><dt>תאוצה</dt><dd id="ra" style="color:var(--a)"></dd></div><div><dt>כוח נורמלי</dt><dd id="rn"></dd></div></dl>
+ <div class="ctl">
+  <div>
+   <div class="f"><label for="h">גובה השחרור h<output id="oh"></output></label><input id="h" type="range" min="4" max="40" step="0.5" value="20"></div>
+   <div class="f"><label for="r">רדיוס הלופ R<output id="or"></output></label><input id="r" type="range" min="3" max="12" step="0.5" value="6"></div>
+   <div class="f"><label for="th">זווית המדרון<output id="oth"></output></label><input id="th" type="range" min="30" max="60" step="1" value="50"></div>
+  </div>
+  <div>
+   <div class="f"><label for="dt">מרווח בין עקבות<output id="odt"></output></label><input id="dt" type="range" min="0.05" max="1" step="0.05" value="0.3"></div>
+   <div class="f"><label for="sp">קצב ההרצה<output id="osp"></output></label><input id="sp" type="range" min="0.1" max="1" step="0.1" value="0.5"></div>
+   <div class="f"><label for="len">אורך החצים<output id="olen"></output></label><input id="len" type="range" min="0.4" max="2" step="0.1" value="1"></div>
+  </div>
+  <div>
+   <label class="tg" style="--c:var(--v)"><input id="sv" type="checkbox" checked>וקטורי מהירות<i></i></label>
+   <label class="tg" style="--c:var(--a)"><input id="sa" type="checkbox" checked>וקטורי תאוצה<i></i></label>
+   <label class="tg" style="--c:var(--a)"><input id="sc" type="checkbox">רכיבי תאוצה, משיקי ורדיאלי<i class="d"></i></label>
+   <label class="tg"><input id="gr" type="checkbox" checked>משבצות<span id="cell" style="margin-inline-start:auto;font-weight:400;color:var(--mute)"></span></label>
+   <label class="tg"><input id="up" type="checkbox">גלגלי ביטחון שמונעים התנתקות</label>
+  </div>
+ </div>
+ <div class="row" style="align-items:center;padding-bottom:8px"><button id="p1">h = 20, R = 6</button><button id="p2">בדיוק 2.5R</button><button id="p3">נמוך מדי: 2.2R</button><button id="p4">מתנדנד: 0.9R</button><label class="g">g <select id="g"><option value="10">10 מ׳/שנ׳²</option><option value="9.8">9.8 מ׳/שנ׳²</option></select></label></div>
+</main>
+<style>
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding-block:32px}
+.ch{height:180px;margin-bottom:16px}.ch svg{width:100%;height:100%;display:block;direction:ltr}.ch text{font-size:13px;fill:var(--mute)}
+.tbl{max-height:380px;overflow:auto;border-block:1px solid var(--line);margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--bg);font-weight:500;font-size:14px}
+.note{background:var(--soft);padding-block:32px 44px}.note ul{margin:0;padding-inline-start:20px;columns:2;column-gap:40px}.note li{margin-bottom:10px;break-inside:avoid}
+@media(max-width:640px){.low{grid-template-columns:minmax(0,1fr)}.note ul{columns:1}th,td{padding:6px 4px}}
+</style>
+<section class="w low">
+ <div><h2>התאוצה קופצת ברגע הכניסה ללופ</h2>
+  <h3 style="color:var(--v)">גודל המהירות (מ׳/שנ׳)</h3><div class="ch"><svg id="gv"></svg></div>
+  <h3 style="color:var(--a)">גודל התאוצה (מ׳/שנ׳²)</h3><div class="ch"><svg id="ga"></svg></div><p style="margin:0;color:var(--mute)">ציר אופקי: זמן בשניות מרגע השחרור.</p></div>
+ <div><h2>ערכי העקבות</h2><div class="tbl" tabindex="0" aria-label="טבלת עקבות"><table><thead><tr><th>זמן (שנ׳)</th><th>x (מ׳)</th><th>y (מ׳)</th><th>מהירות (מ׳/שנ׳)</th><th>תאוצה (מ׳/שנ׳²)</th><th>N/mg</th></tr></thead><tbody id="tb"></tbody></table></div><button id="copy">העתקת הטבלה</button></div>
+</section>
+<section class="note"><div class="w"><h2>הפיזיקה של הסימולציה</h2><ul>
+ <li>אין חיכוך והקרון נחשב לגוף נקודתי שנע על קו המסלול. לכן <bdi dir="ltr">v = √(2g(h − y))</bdi> בכל נקודה.</li>
+ <li>על המדרון התאוצה קבועה: <bdi dir="ltr">g·sinθ</bdi> לאורך המסלול.</li>
+ <li>על המדרונות המהירות והתאוצה נמצאות על אותו ישר, ולכן חץ התאוצה מצויר במקביל, מעט מעל המסילה.</li>
+ <li>בלופ יש רכיב רדיאלי <bdi dir="ltr">v²/R</bdi> לעבר המרכז ורכיב משיקי שנובע מכוח הכובד. וקטור התאוצה הוא סכומם, ולכן לרוב אינו מצביע בדיוק למרכז.</li>
+ <li>קרון ללא גלגלי ביטחון משלים את הלופ רק אם <bdi dir="ltr">h ≥ 2.5R</bdi>. מתחת לזה, אם <bdi dir="ltr">h &gt; R</bdi>, הכוח הנורמלי מתאפס לפני השיא והקרון ממשיך בתנועה בליסטית.</li>
+ <li>גלגלי ביטחון אוחזים במסילה גם מלמטה, ואז מספיק <bdi dir="ltr">h &gt; 2R</bdi>. כוח נורמלי שלילי פירושו שהמסילה מושכת את הקרון החוצה מהמעגל.</li>
+ <li>בלופ מעגלי העומס בתחתית הוא לפחות <bdi dir="ltr">6mg</bdi> כשעוברים אותו בלי גלגלי ביטחון. זה יותר מדי לנוסעים, ולכן לופים אמיתיים בנויים בצורת טיפה.</li>
+ <li>במשבצות, <bdi dir="ltr">x = 0</bdi> מתחת לנקודת השחרור ו־<bdi dir="ltr">y = 0</bdi> בתחתית הלופ. כל עקבה מסומנת בדיוק במיקומה. ריחוף או נגיעה בעקבה מציגים את שיעוריה.</li>
+</ul></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),D=Math.PI/180,DT=.002,VC='#1257d6',AC='#0b7a35';
+let SL=42,hov=null,G,h,R,th,Ls,La,hC,run=[],end='',t=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=0,W=0,H=0,S=1,ox=0,oy=0,track=[],bgc=document.createElement('canvas'),dpr=1,vmax,amax;
+// ---- track geometry: A, slope, circle from C round to E (a full turn plus 2*theta), slope to F. y = 0 at D
+function at(s){
+ if(s<Ls){const d=Ls-s;return{x:-R*Math.sin(th)-d*Math.cos(th),y:hC+d*Math.sin(th),f:-th,k:0,z:0}}
+ if(s<Ls+La){const f=-th+(s-Ls)/R;return{x:R*Math.sin(f),y:R-R*Math.cos(f),f,k:1/R,z:0}}
+ const d=s-Ls-La;return{x:R*Math.sin(th)+d*Math.cos(th),y:hC+d*Math.sin(th),f:th,k:0,z:0}}
+function simulate(){
+ run=[];end='';let s=0,v=0,fly=null;const N=p=>2*G*Math.max(0,h-p.y)*p.k+G*Math.cos(p.f);
+ for(let i=0;i<20000;i++){
+  if(!fly){
+   const p=at(s),n=N(p),sp=Math.sqrt(2*G*Math.max(0,h-p.y))*(v<0?-1:1),a1=-G*Math.sin(p.f),a2=sp*sp*p.k;
+   if(p.k&&n<-.02&&!$('up').checked){fly={x:p.x,y:p.y,vx:sp*Math.cos(p.f),vy:sp*Math.sin(p.f),f:p.f,z:p.z,i};end='fall'}
+   else{run.push({...p,vx:sp*Math.cos(p.f),vy:sp*Math.sin(p.f),v:Math.abs(sp),a1,a2,ax:a1*Math.cos(p.f)-a2*Math.sin(p.f),ay:a1*Math.sin(p.f)+a2*Math.cos(p.f),a:Math.hypot(a1,a2),n:n/G});
+    const v2=v+a1*DT/2,s2=s+v2*DT,w=v2-G*Math.sin(at(s2).f)*DT/2;
+    if(s>Ls+La&&w<=0){end='F';break}
+    if((i>20&&s2<=0)||(v<0&&w>=0)){end='A';break}
+    if(h<=2*R&&p.f>=Math.PI-.02&&p.k)break;
+    s=s2;v=w;continue}}
+  const u=(i-fly.i)*DT,x=fly.x+fly.vx*u,y=fly.y+fly.vy*u-G*u*u/2,vy=fly.vy-G*u;
+  if(u>.1&&Math.hypot(x,y-R)>=R)break;
+  run.push({x,y,f:fly.f,z:fly.z,vx:fly.vx,vy,v:Math.hypot(fly.vx,vy),ax:0,ay:-G,a:G,n:0,fly:1})}
+ vmax=Math.max(...run.map(p=>p.v));amax=run.reduce((m,p)=>Math.max(m,p.a),0)}
+const dur=()=>(run.length-1)*DT,st=q=>run[Math.max(0,Math.min(run.length-1,Math.round(q/DT)))];
+function buildTrack(){
+ track=[];const L=[],A=at(0);let x=A.x,y=A.y,f=-th,d=0,flat=false;
+ while(d<150){const c=.25;x-=Math.cos(f)*c;y-=Math.sin(f)*c;d+=c;if(d>2&&f<.5&&!flat)f=Math.min(.5,f+c/4.5);if(f>=.5&&y<3.2)flat=true;if(flat)f=Math.max(0,f-c/5);L.push({x,y,f,z:0})}
+ track=L.reverse();const e=2*Ls+La;for(let s=0;s<e;s+=.25)track.push(at(s));
+ ({x,y}=at(e));f=th;d=0;flat=false;while(d<150){const c=.25;track.push({x,y,f,z:0});x+=Math.cos(f)*c;y+=Math.sin(f)*c;d+=c;if(d>2.5&&f>-.5&&!flat)f=Math.max(-.5,f-c/4.5);if(f<=-.5&&y<3.2)flat=true;if(flat)f=Math.min(0,f+c/5)}}
+// ---- oblique projection: nearer things sit left and down
+const X=(x,z=0)=>ox+(x-z*.42)*S,Y=(y,z=0)=>oy-(y-z*.16)*S,px=p=>[X(p.x,p.z),Y(p.y,p.z)];
+const off=(p,n,dz)=>[X(p.x-Math.sin(p.f)*n,p.z+dz),Y(p.y+Math.cos(p.f)*n,p.z+dz)];
+function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
+function paintScene(){
+ bgc.width=cv.width;bgc.height=cv.height;const c=bgc.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.lineCap=c.lineJoin='round';
+ const gy=oy+.95*S,lin=(y0,y1,...q)=>{const l=c.createLinearGradient(0,y0,0,y1);q.forEach((k,i)=>l.addColorStop(i/(q.length-1),k));return l},ball=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+ c.fillStyle=lin(0,gy,'#f7b6a6','#ffd0ab','#fff0cf');c.fillRect(0,0,W,H);
+ const sx=W*.8,sy=gy-H*.3,gl=c.createRadialGradient(sx,sy,0,sx,sy,H*.6);gl.addColorStop(0,'#fffbe6');gl.addColorStop(.14,'#fff4cd');gl.addColorStop(.16,'#fff4cd88');gl.addColorStop(1,'#fff4cd00');c.fillStyle=gl;c.fillRect(0,0,W,H);
+ for(const[x,y,s]of[[.1,.13,1],[.47,.08,.8],[.66,.2,1.1],[.93,.12,.8]]){const u=s*H/14;c.fillStyle='#fff6ea99';for(const[a,b,r]of[[-1.5,.12,.42],[-.7,-.15,.7],[.2,-.3,.85],[1,0,.6],[1.7,.2,.35]])ball(W*x+a*u,H*y+b*u*.6,r*u*.6);c.beginPath();c.roundRect(W*x-1.9*u,H*y+.05*u,3.9*u,.42*u,.2*u);c.fill()}
+ const hill=(amp,base,k,ph,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,gy+2);for(let x=0;x<=W+8;x+=8)c.lineTo(x,gy-H*(base+amp*(Math.sin(x/W*k+ph)+.5*Math.sin(x/W*k*2.3+ph*2))));c.lineTo(W+8,gy+2);c.fill()};
+ hill(.05,.17,7,1,'#f3b4a3');hill(.035,.1,9,3.4,'#e49a96');
+ // ferris wheel and tents, far away
+ {const r=H*.15,x=W*.2,y=gy-r*1.22;c.strokeStyle='#c9808a';c.lineWidth=Math.max(1.2,H/300);c.beginPath();c.arc(x,y,r,0,7);c.moveTo(x+r*.88,y);c.arc(x,y,r*.88,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6;c.moveTo(x,y);c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}c.moveTo(x-r*.5,gy);c.lineTo(x,y);c.lineTo(x+r*.5,gy);c.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;c.fillStyle=i%2?'#b4627a':'#f7dcc5';ball(x+r*Math.cos(a),y+r*Math.sin(a)+r*.07,r*.085)}}
+ for(const[q,s]of[[.63,1],[.69,.75],[.36,.8]]){const u=H*.06*s,x=W*q;c.fillStyle='#c9808a';c.fillRect(x-u,gy-u*.8,2*u,u*.8);for(let i=0;i<6;i++){c.fillStyle=i%2?'#f9e2cc':'#bd6379';c.beginPath();c.moveTo(x,gy-u*2);c.lineTo(x-u*1.15+i*u*.383,gy-u*.75);c.lineTo(x-u*1.15+(i+1)*u*.383,gy-u*.75);c.fill()}}
+ const rr=rnd(77);for(let i=0;i<46;i++){const x=W*(i+rr())/46,u=H*(.022+.028*rr());c.fillStyle=['#b06c80','#a35f76','#bb7a88'][i%3];ball(x,gy-u*1.3,u);ball(x-u*.6,gy-u*.8,u*.75);ball(x+u*.6,gy-u*.8,u*.7);c.fillRect(x-u*.9,gy-u*.6,u*1.8,u*.6+1)}
+ c.fillStyle=lin(gy-2,H,'#8d4f69','#5c2f4c');c.fillRect(0,gy-1,W,H);c.fillStyle='#a8647a';c.fillRect(0,gy-1,W,3);
+ // supports
+ const leg=(x0,y0,x1,y1,w)=>{c.lineWidth=w;c.strokeStyle='#8f7480';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.lineWidth=w*.45;c.strokeStyle='#fff7f2';c.beginPath();c.moveTo(x0-w*.15,y0);c.lineTo(x1-w*.15,y1);c.stroke()};
+ const sw=Math.max(2,.3*S),foot=z=>Y(-.95,z);
+ for(const f of[1,-1]){const a=Math.PI-f*.9,p={x:R*Math.sin(a),y:R-R*Math.cos(a),f:a,z:0},q=off(p,-.5,0);leg(q[0],q[1],X(f*(R*1.45+1),0),foot(0),sw*1.25);leg(q[0],q[1],X(f*(R*.98+.6),0),foot(0),sw)}
+ let next=-1e9;for(const p of track){if(Math.cos(p.f)<.3||(p.x>-R*1.25-1&&p.x<R*1.25+1)){continue}if(p.x<next||p.y<1)continue;next=p.x+8;const q=off(p,-.5,0),b=X(p.x,p.z);if(q[0]<-200||q[0]>W+200)continue;leg(q[0],q[1],b,foot(p.z),sw);}
+ // wash the scenery back, then the grid: x = 0 below the release point, y = 0 at the bottom of the loop
+ c.fillStyle='#fffdf9a8';c.fillRect(0,0,W,gy-1);
+ const A=at(0),[mi,ma]=S>=12?[1,5]:S>=5.5?[2,10]:[5,10],x0=Math.ceil((SL-ox)/S-A.x),x1=Math.floor((W-ox)/S-A.x),yt=Math.floor(oy/S),gx=x=>X(x+A.x),grid=al=>{
+  if(!$('gr').checked)return;c.globalAlpha=al;for(const big of[0,1]){c.strokeStyle=big?'#80505f':'#c9a3a6';c.lineWidth=big?1.4:.8;c.beginPath();
+   for(let x=Math.ceil(x0/mi)*mi;x<=x1;x+=mi)if(+(x%ma===0)===big){c.moveTo(gx(x),0);c.lineTo(gx(x),gy-1)}
+   for(let y=0;y<=yt;y+=mi)if(+(y%ma===0)===big){c.moveTo(SL,Y(y));c.lineTo(W,Y(y))}c.stroke()}c.globalAlpha=1};
+ grid(1);
+ // track: spine, ties, two rails
+ const line=(n,dz,w,col,dy=0)=>{c.lineWidth=w;c.strokeStyle=col;c.beginPath();track.forEach((p,i)=>{const q=off(p,n,dz);i?c.lineTo(q[0],q[1]+dy):c.moveTo(q[0],q[1]+dy)});c.stroke()};
+ const rw=Math.max(1.8,.19*S);
+ line(0,-.75,rw,'#8c1830');
+ line(-.5,0,Math.max(3,.42*S),'#7d1229');line(-.5,0,Math.max(1,.14*S),'#d8536a',-.06*S);
+ c.lineWidth=Math.max(1,.12*S);c.strokeStyle='#a01c36';c.beginPath();track.forEach((p,i)=>{if(i%4)return;const a=off(p,0,-.75),b=off(p,-.45,0),d=off(p,0,.75);c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...a)});c.stroke();
+ line(0,.75,rw*1.25,'#b81f3c');line(0,.75,rw*.4,'#ff9aa6',-rw*.25);
+ grid(.3);
+ // height marks
+ const ax=X(A.x)-1.9*S,hy=Y(h),y0=Y(0);c.strokeStyle='#2c1523';c.fillStyle='#2c1523';c.lineWidth=1.5;
+ c.beginPath();c.moveTo(ax,hy+6);c.lineTo(ax,y0-6);c.moveTo(ax-7,hy);c.lineTo(X(A.x)-4,hy);c.moveTo(ax-7,y0);c.lineTo(ax+7,y0);c.stroke();
+ for(const[y,s]of[[hy,1],[y0,-1]]){c.beginPath();c.moveTo(ax,y);c.lineTo(ax-4,y+s*10);c.lineTo(ax+4,y+s*10);c.fill()}
+ const ctr=[X(0),Y(R)],re=px({x:R*Math.SQRT1_2,y:R+R*Math.SQRT1_2,z:0});c.setLineDash([5,4]);c.beginPath();c.moveTo(...ctr);c.lineTo(...re);c.stroke();c.setLineDash([]);c.beginPath();c.arc(...ctr,3,0,7);c.fill();
+ const fs=W<520?14:17,tx=(s,x,y,col='#2c1523',halo='#ffe9d2')=>{c.font=`700 ${fs}px Rubik,Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle=halo;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
+ c.direction='ltr';tx('h',ax-13,(hy+y0)/2);tx('R',(ctr[0]+re[0])/2-9,(ctr[1]+re[1])/2-10);
+ if($('gr').checked){
+  c.fillStyle='#fffaf3';c.fillRect(0,0,SL,gy-1);c.strokeStyle='#80505f';c.lineWidth=1.4;c.beginPath();c.moveTo(SL,0);c.lineTo(SL,gy-1);c.stroke();
+  c.font='500 14px Rubik,Arial,sans-serif';c.textBaseline='middle';c.textAlign='right';c.fillStyle='#2c1523';for(let y=0;y<=yt;y+=ma)if(Y(y)>30)c.fillText(y,SL-6,Y(y));
+  c.textAlign='center';c.fillText('y (מ׳)',SL/2,13);c.fillStyle='#fff';const ly=(gy+H)/2+1;for(let x=Math.ceil(x0/ma)*ma;x<=x1;x+=ma)if(gx(x)<W-62&&gx(x)>SL+4)c.fillText(x,gx(x),ly);
+  c.textAlign='right';c.fillText('x (מ׳)',W-10,ly);$('cell').textContent=`כל משבצת: ${mi===1?'מטר אחד':mi+' מטרים'}`}
+ else $('cell').textContent='';
+}
+function layout(){
+ W=cv.clientWidth;H=cv.clientHeight;if(!W)return;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ SL=$('gr').checked?42:0;const half=-at(0).x,top=Math.max(h+4.2,2*R+2),bot=W<520?32:38;S=Math.min((W-SL)/(2*half+9),(H-bot)/(top+1));ox=SL+(W-SL)/2+.4*S;oy=H-bot-.95*S;paintScene();draw()}
+// ---- car: side view in metres, x along the track, y away from it
+function car(p){
+ const[cx,cy]=px(p),k=S*(S<11?1.3:1.05),c=g;c.save();c.translate(cx,cy);c.rotate(-p.f);c.scale(k,-k);c.lineJoin=c.lineCap='round';
+ // the far side, shifted along the depth axis in the car's own frame
+ const dx=.42*1.3,dy=.16*1.3,sh=[dx*Math.cos(p.f)+dy*Math.sin(p.f),-dx*Math.sin(p.f)+dy*Math.cos(p.f)];
+ const body=()=>{c.beginPath();c.moveTo(-1.65,.35);c.lineTo(1.35,.35);c.quadraticCurveTo(2.15,.4,2.05,.72);c.quadraticCurveTo(1.85,1.12,1.2,1.2);c.lineTo(.98,.95);c.lineTo(.2,.95);c.lineTo(.02,1.3);c.lineTo(-.18,1.3);c.lineTo(-.3,.95);c.lineTo(-1.15,.95);c.lineTo(-1.35,1.45);c.quadraticCurveTo(-1.7,1.5,-1.75,1.2);c.closePath()};
+ const rider=(x,shirt,hair,skin)=>{c.strokeStyle=skin;c.lineWidth=.13;c.beginPath();c.moveTo(x-.02,1.3);c.lineTo(x+.22,1.75);c.lineTo(x+.2,2.2);c.stroke();c.fillStyle=shirt;c.beginPath();c.roundRect(x-.24,.75,.48,.72,.16);c.fill();c.fillStyle=skin;c.beginPath();c.arc(x+.02,1.72,.25,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x-.02,1.77,.27,.5,3.9);c.fill()};
+ c.save();c.translate(-sh[0]*-.5,-sh[1]*-.5);c.fillStyle='#b97a0c';body();c.fill();rider(.62,'#8a4fa0','#3a2018','#d99b74');rider(-.72,'#e8e0da','#6b3a1e','#b87850');c.restore();
+ c.save();c.translate(-sh[0]*.35,-sh[1]*.35);rider(.62,'#e2574c','#5b2c16','#f0bd95');rider(-.72,'#4a3040','#1d1216','#9c6442');
+ const l=c.createLinearGradient(0,1.3,0,.3);l.addColorStop(0,'#ffd84a');l.addColorStop(1,'#f0a010');c.fillStyle=l;body();c.fill();c.strokeStyle='#7a4a08';c.lineWidth=.05;c.stroke();
+ c.strokeStyle='#b81f3c';c.lineWidth=.14;c.beginPath();c.moveTo(-1.6,.62);c.lineTo(1.95,.62);c.stroke();c.fillStyle='#fff8dc';c.beginPath();c.arc(1.8,.82,.1,0,7);c.fill();
+ for(const x of[-1.1,1.05]){c.fillStyle='#2c1523';c.beginPath();c.arc(x,.26,.27,0,7);c.fill();c.fillStyle='#d8c7cc';c.beginPath();c.arc(x,.26,.11,0,7);c.fill();if($('up').checked){c.strokeStyle='#2c1523';c.lineWidth=.1;c.beginPath();c.moveTo(x,.2);c.lineTo(x,-.3);c.stroke();c.fillStyle='#2c1523';c.beginPath();c.arc(x,-.3,.15,0,7);c.fill()}}
+ c.restore();c.restore()}
+function arrow(x,y,dx,dy,c,w,dash){
+ dy=-dy;const L=Math.hypot(dx,dy);if(L<3)return;const ux=dx/L,uy=dy/L,hd=Math.min(w*3.6,L*.6);
+ for(const[q,e]of dash?[[c,0]]:[['#fff6ea',2.4],[c,0]]){g.strokeStyle=g.fillStyle=q;g.lineWidth=w+e;g.setLineDash(dash?[6,4]:[]);g.beginPath();g.moveTo(x,y);g.lineTo(x+dx-ux*hd*.8,y+dy-uy*hd*.8);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx-ux*hd-uy*hd*.52,y+dy-uy*hd+ux*hd*.52);g.lineTo(x+dx-ux*hd+uy*hd*.52,y+dy-uy*hd-ux*hd*.52);g.closePath();if(e){g.lineWidth=e;g.stroke()}g.fill()}}
+const step=()=>+$('dt').value;
+function draw(){
+ if(!W||!run.length)return;g.setTransform(1,0,0,1,0,0);g.drawImage(bgc,0,0);g.setTransform(dpr,0,0,dpr,0,0);
+ const now=st(t),m=Math.min(W,H),u=+$('len').value,kv=u*Math.min(.0075*m,.2*H/vmax),ka=u*Math.min(.0048*m,.4*H/amax),lw=Math.max(1.8,m/230),pts=[];
+ for(let k=0;k*step()<=t+1e-6;k++)pts.push(st(k*step()));
+ if(end==='fall'&&now.fly){g.strokeStyle='#2c1523';g.lineWidth=1.5;g.setLineDash([3,5]);g.beginPath();let on=0;for(let i=run.findIndex(p=>p.fly);i<t/DT;i+=10){const q=px(run[i]);on++?g.lineTo(...q):g.moveTo(...q)}g.stroke();g.setLineDash([])}
+ car(now);
+ const vecs=(p,w)=>{const q=px(p);if($('sc').checked&&!p.fly){arrow(...q,p.a1*Math.cos(p.f)*ka,p.a1*Math.sin(p.f)*ka,AC,w*.8,1);arrow(...q,-p.a2*Math.sin(p.f)*ka,p.a2*Math.cos(p.f)*ka,AC,w*.8,1)}if($('sa').checked){const o=!p.k&&!p.fly&&$('sv').checked?lw*4.5:0;arrow(q[0]-Math.sin(p.f)*o,q[1]-Math.cos(p.f)*o,p.ax*ka,p.ay*ka,AC,w)}if($('sv').checked)arrow(...q,p.vx*kv,p.vy*kv,VC,w)};
+ for(const p of pts)vecs(p,lw);
+ for(const p of pts){const q=px(p);g.fillStyle='#2c1523';g.strokeStyle='#fff6ea';g.lineWidth=1.5;g.beginPath();g.arc(...q,Math.max(3.2,m/125),0,7);g.fill();g.stroke()}
+ vecs(now,lw*1.5);
+ if(hov){let b=null,bd=26;for(const p of[...pts,now]){const q=px(p),d=Math.hypot(q[0]-hov[0],q[1]-hov[1]);if(d<bd){bd=d;b=p}}
+  if(b){const q=px(b),s=`x = ${(b.x-at(0).x).toFixed(1)}   y = ${Math.max(0,b.y).toFixed(1)}`;g.strokeStyle='#2c1523';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(SL,q[1]);g.lineTo(...q);g.lineTo(q[0],oy+.95*S);g.stroke();g.setLineDash([]);
+   g.font='500 15px Rubik,Arial,sans-serif';g.direction='ltr';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(s).width+20,bx=Math.max(SL+w/2+4,Math.min(W-w/2-4,q[0])),by=q[1]>54?q[1]-34:q[1]+34;g.fillStyle='#2c1523';g.beginPath();g.roundRect(bx-w/2,by-15,w,30,6);g.fill();g.fillStyle='#fff';g.fillText(s,bx,by+1)}}
+ $('rx').textContent=(now.x-at(0).x).toFixed(1)+' מ׳';$('rt').textContent=t.toFixed(2)+' שנ׳';$('rh').textContent=Math.max(0,now.y).toFixed(1)+' מ׳';$('rv').textContent=now.v.toFixed(1)+' מ׳/שנ׳';$('ra').textContent=now.a.toFixed(1)+' מ׳/שנ׳²';$('rn').innerHTML=`<bdi dir="ltr">${(Math.abs(now.n)<.005?0:now.n).toFixed(2)} mg</bdi>`;
+ $('tm').value=t/dur()*1000;
+ for(const[id,k]of[['gv','v'],['ga','a']]){const s=$(id),c=s.querySelector('.now');if(c){const q=s.sc(t,now[k]);c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1])}}
+}
+function charts(){
+ const T=dur();for(const[id,k,c,mx]of[['gv','v','--v',vmax],['ga','a','--a',amax]]){
+  const s=$(id),w=s.clientWidth,hh=s.clientHeight,l=40,r=12,nice=[1,2,5,10,20,50,100,200].find(q=>mx/q<=4.5)||200,top=Math.ceil(mx/nice)*nice,sc=(x,y)=>[l+x/T*(w-l-r),10+(1-y/top)*(hh-36)];s.sc=sc;let o='';
+  for(let v=0;v<=top;v+=nice){const y=sc(0,v)[1];o+=`<line x1="${l}" x2="${w-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-7}" y="${y+4}" text-anchor="end">${v}</text>`}
+  const ts=[.5,1,2,5,10].find(q=>T/q<=8)||10;for(let q=0;q<=T;q+=ts)o+=`<text x="${sc(q,0)[0]}" y="${hh-6}" text-anchor="middle">${q}</text>`;
+  const n=Math.max(1,Math.floor(run.length/700));o+=`<polyline fill="none" stroke="var(${c})" stroke-width="2" points="${run.filter((_,i)=>i%n===0).map((p,i)=>sc(i*n*DT,p[k]).map(q=>q.toFixed(1)).join()).join(' ')}"/>`;
+  for(let x=0;x<=T;x+=step()){const q=sc(x,st(x)[k]);o+=`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="var(--ink)"/>`}
+  s.innerHTML=o+'<circle class="now" r="6" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>'}}
+const rows=()=>{const o=[];for(let k=0;k*step()<=dur()+1e-6;k++){const p=st(k*step());o.push([(k*step()).toFixed(2),(p.x-at(0).x).toFixed(2),Math.max(0,p.y).toFixed(2),p.v.toFixed(2),p.a.toFixed(2),(Math.abs(p.n)<.005?0:p.n).toFixed(2)])}return o};
+function labels(){
+ $('odt').textContent=step().toFixed(2)+' שנ׳';$('osp').textContent=+$('sp').value===1?'זמן אמת':'×'+(+$('sp').value).toFixed(1);$('olen').textContent='×'+(+$('len').value).toFixed(1);$('play').textContent=playing?'השהיה':'הפעלה';
+ $('tb').innerHTML=rows().map(r=>`<tr>${r.map(c=>`<td><bdi dir="ltr">${c}</bdi></td>`).join('')}</tr>`).join('')}
+function setup(keep){
+ const f=keep&&run.length?t/dur():0;G=+$('g').value;R=+$('r').value;th=$('th').value*D;hC=R*(1-Math.cos(th));
+ const lo=Math.ceil((hC+.8)*2)/2;$('h').min=Math.min(4,lo)<lo?lo:2;if(+$('h').value<lo)$('h').value=lo;h=+$('h').value;Ls=(h-hC)/Math.sin(th);La=R*(2*Math.PI+2*th);
+ simulate();buildTrack();t=f*dur();
+ $('oh').textContent=h+' מ׳';$('or').textContent=R+' מ׳';$('oth').textContent=$('th').value+'°';
+ const up=$('up').checked,need=up?2*R:2.5*R;
+ $('msg').textContent=end==='F'?`הקרון משלים את הלופ. נדרש גובה של ${up?'יותר מ־':'לפחות '}${need} מ׳`:end==='fall'?`הקרון מתנתק לפני השיא. נדרש גובה של לפחות ${need} מ׳`:end==='A'?`הקרון לא מגיע לשיא וחוזר לנקודת השחרור. נדרש גובה של ${up?'יותר מ־':'לפחות '}${need} מ׳`:'הקרון מתקרב לשיא הלופ במהירות אפסית';
+ $('msg').className=end==='F'?'':'bad';labels();charts();layout()}
+for(const i of['h','r','th','up','g'])$(i).addEventListener('input',()=>setup(true));
+for(const i of['dt','sp','len','sv','sa','sc'])$(i).addEventListener('input',()=>{labels();if(i==='dt')charts();draw()});
+const preset=(H0,R0)=>{if(R0)$('r').value=R0;const q=H0(+$('r').value);$('h').min=0;$('h').value=q;$('up').checked=false;playing=true;setup(false)};
+$('p1').onclick=()=>preset(()=>20,6);$('p2').onclick=()=>preset(r=>2.5*r,6);$('p3').onclick=()=>preset(r=>2.2*r,7.5);$('p4').onclick=()=>preset(r=>.9*r,10);
+$('play').onclick=()=>{playing=!playing;if(playing&&t>=dur()-1e-6)t=0;labels();draw()};
+$('reset').onclick=()=>{t=0;playing=false;labels();draw()};
+$('fwd').onclick=()=>{playing=false;t=Math.min(dur(),(Math.floor(t/step()+1e-6)+1)*step());labels();draw()};
+$('back').onclick=()=>{playing=false;t=Math.max(0,(Math.ceil(t/step()-1e-6)-1)*step());labels();draw()};
+cv.onpointermove=cv.onpointerdown=ev=>{const b=cv.getBoundingClientRect();hov=[ev.clientX-b.left,ev.clientY-b.top];if(!playing)draw()};cv.onpointerleave=ev=>{if(ev.pointerType==='mouse'){hov=null;draw()}};
+$('gr').oninput=layout;
+$('tm').oninput=()=>{playing=false;t=$('tm').value/1000*dur();$('play').textContent='הפעלה';draw()};
+$('copy').onclick=async()=>{const s=[['זמן (שנ׳)','x (מ׳)','y (מ׳)','מהירות (מ׳/שנ׳)','תאוצה (מ׳/שנ׳²)','N/mg'],...rows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='הועתק'}catch{$('copy').textContent='ההעתקה נחסמה, סמנו את הטבלה ידנית'}setTimeout(()=>$('copy').textContent='העתקת הטבלה',2500)};
+setup(false);t=dur()*.56;draw();
+const ro=new ResizeObserver(()=>{charts();layout()});ro.observe(cv);ro.observe($('gv'));
+document.fonts?.ready.then(()=>layout());
+const tick=n=>{const d=Math.min((n-last)/1000,.1);last=n;if(playing){t+=d*$('sp').value;if(t>=dur()){t=dur();playing=false;$('play').textContent='הפעלה'}draw()}requestAnimationFrame(tick)};requestAnimationFrame(n=>{last=n;tick(n)});
+}
+</script></body></html>
