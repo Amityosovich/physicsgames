@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מהירות ממוצעת ורגעית</title>
-<meta name="claude:search" content="סימולציה אינטראקטיבית בפיזיקה של קרון רכבת הרים בפארק שעשועים בשקיעה, על רשת משבצות במטרים. בוחרים רגע התחלה ורגע סיום, רואים את וקטור ההעתק ואת וקטור המהירות הממוצעת, ומקצרים את פרק הזמן עד שהווקטור משיק למסלול. Average velocity to instantaneous velocity, secant to tangent, roller coaster motion diagram.">
+<meta name="claude:search" content="סימולציה אינטראקטיבית בפיזיקה של קרון רכבת הרים בפארק שעשועים בשקיעה, על רשת משבצות במטרים. בוחרים רגע התחלה ורגע סיום, רואים את וקטור ההעתק ואת וקטור המהירות הממוצעת, ומקצרים בלחצן את פרק הזמן עד שהווקטור משיק למסלול. Average velocity to instantaneous velocity, secant to tangent, roller coaster motion diagram.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
 /* VOICE everyday, physics lesson
@@ -38,56 +38,45 @@ header{padding-block:16px 12px;display:flex;flex-wrap:wrap;gap:4px 20px;align-it
 .f label{display:flex;justify-content:space-between;gap:8px}.f output{font-weight:700;white-space:nowrap}
 .tg{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:500;cursor:pointer}.tg input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--c,var(--red))}.tg i{width:34px;height:4px;border-radius:2px;background:var(--c);margin-inline-start:auto}
 .tg i.d{background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 10px)}
-.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 32px;align-items:end;padding-top:14px}.key .pu{min-width:120px;font-size:18px}
+.set{margin:16px 0 40px;border:1px solid var(--line);border-radius:10px}.set summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;list-style:none}
+.set summary::-webkit-details-marker{display:none}.set summary::before{content:'';width:9px;height:9px;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(-45deg);transition:transform .2s}.set[open] summary::before{transform:rotate(135deg)}
+.set .run,.set .ctl{padding-inline:16px}.set .ctl{padding-top:4px}
 @media(max-width:860px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.read{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.fig{height:max(220px,56vw)}h1{font-size:28px}.ctl{grid-template-columns:minmax(0,1fr)}.run{grid-template-columns:minmax(0,1fr)}.read dd{font-size:17px}}
+@media(max-width:600px){.key{grid-template-columns:minmax(0,1fr)}.key .pu{width:100%}.fig{height:max(220px,56vw)}h1{font-size:28px}.ctl{grid-template-columns:minmax(0,1fr)}.run{grid-template-columns:minmax(0,1fr)}.read dd{font-size:17px}}
 </style>
 <div class="w"><header><h1>מהמהירות הממוצעת אל המהירות הרגעית</h1><p id="msg" aria-live="polite"></p></header></div>
 <div class="fig"><canvas id="c" role="img" aria-label="קרון על מסלול רכבת הרים, העקבות שלו, וקטור ההעתק ווקטור המהירות הממוצעת בין שני רגעים"></canvas></div>
 <main class="w">
- <div class="run"><div class="row"><button id="play" class="main">הפעלה</button><button id="home">הקרון ל־t₁</button></div><input id="tm" type="range" min="0" max="1000" value="0" aria-label="מיקום הקרון בזמן"></div>
- <dl class="read"><div><dt>t₁</dt><dd id="r1"></dd></div><div><dt>t₂</dt><dd id="r2"></dd></div><div><dt>Δt</dt><dd id="rd"></dd></div><div><dt>|Δr|</dt><dd id="rr"></dd></div><div><dt>מהירות ממוצעת</dt><dd id="ra" style="color:var(--p)"></dd></div><div><dt>סטייה מהמשיק</dt><dd id="rg"></dd></div></dl>
- <div class="ctl">
-  <div>
-   <div class="f"><label for="s1">רגע התחלה t₁<output id="o1"></output></label><input id="s1" type="range" min="0" step="1"></div>
-   <div class="f"><label for="s2">רגע סיום t₂<output id="o2"></output></label><input id="s2" type="range" min="0" step="1"></div>
-   <div class="row" style="padding-top:8px"><button id="half">Δt קטן פי 2</button><button id="shrink" class="pu">Δt → 0</button></div>
-   <p class="hint">אפשר גם ללחוץ על עקבות: לחיצה ראשונה בוחרת את t₁, השנייה את t₂.</p>
-  </div>
-  <div>
-   <div class="f"><label for="dt">מרווח בין עקבות<output id="odt"></output></label><input id="dt" type="range" min="0.1" max="1" step="0.05" value="0.4"></div>
-   <div class="f"><label for="sp">קצב ההרצה<output id="osp"></output></label><input id="sp" type="range" min="0.2" max="2" step="0.1" value="1"></div>
-   <div class="f"><label for="len">אורך חצי המהירות<output id="olen"></output></label><input id="len" type="range" min="0.4" max="2" step="0.1" value="1"></div>
-  </div>
-  <div>
-   <label class="tg" style="--c:var(--ink)"><input id="sr" type="checkbox" checked>וקטור ההעתק Δr<i></i></label>
-   <label class="tg" style="--c:var(--p)"><input id="sa" type="checkbox" checked>מהירות ממוצעת<i></i></label>
-   <label class="tg" style="--c:var(--p)"><input id="sf" type="checkbox">ממוצעים קודמים (מניפה)<i class="d" style="opacity:.6"></i></label>
-   <label class="tg" style="--c:var(--mute)"><input id="st" type="checkbox" checked>קו משיק ב־t₁<i class="d"></i></label>
-   <label class="tg" style="--c:var(--v)"><input id="sv" type="checkbox">מהירות רגעית ב־t₁<i></i></label>
-   <label class="tg"><input id="gr" type="checkbox" checked>משבצות<span id="cell" style="margin-inline-start:auto;font-weight:400;color:var(--mute)"></span></label>
-  </div>
+ <div class="key">
+  <div class="f"><label for="s1">רגע התחלה t₁<output id="o1"></output></label><input id="s1" type="range" min="0" step="1"></div>
+  <div class="f"><label for="s2">רגע סיום t₂<output id="o2"></output></label><input id="s2" type="range" min="0" step="1"></div>
+  <button id="shrink" class="pu">Δt → 0</button>
  </div>
+ <p class="hint">אפשר גם ללחוץ על עקבות: לחיצה ראשונה בוחרת את t₁, השנייה את t₂.</p>
+ <dl class="read"><div><dt>t₁</dt><dd id="r1"></dd></div><div><dt>t₂</dt><dd id="r2"></dd></div><div><dt>Δt</dt><dd id="rd"></dd></div><div><dt>|Δr|</dt><dd id="rr"></dd></div><div><dt>מהירות ממוצעת</dt><dd id="ra" style="color:var(--p)"></dd></div><div><dt>סטייה מהמשיק</dt><dd id="rg"></dd></div></dl>
+ <details class="set"><summary>הגדרות</summary>
+  <div class="run"><div class="row"><button id="play" class="main">הפעלה</button><button id="home">הקרון ל־t₁</button><button id="half">Δt קטן פי 2</button></div><input id="tm" type="range" min="0" max="1000" value="0" aria-label="מיקום הקרון בזמן"></div>
+  <div class="ctl">
+   <div>
+    <div class="f"><label for="dt">מרווח בין עקבות<output id="odt"></output></label><input id="dt" type="range" min="0.1" max="1" step="0.05" value="0.4"></div>
+    <div class="f"><label for="sp">קצב ההרצה<output id="osp"></output></label><input id="sp" type="range" min="0.2" max="2" step="0.1" value="1"></div>
+    <div class="f"><label for="len">אורך חצי המהירות<output id="olen"></output></label><input id="len" type="range" min="0.4" max="2" step="0.1" value="1"></div>
+   </div>
+   <div>
+    <label class="tg" style="--c:var(--ink)"><input id="sr" type="checkbox" checked>וקטור ההעתק Δr<i></i></label>
+    <label class="tg" style="--c:var(--p)"><input id="sa" type="checkbox" checked>מהירות ממוצעת<i></i></label>
+    <label class="tg" style="--c:var(--p)"><input id="sf" type="checkbox">ממוצעים קודמים (מניפה)<i class="d" style="opacity:.6"></i></label>
+   </div>
+   <div>
+    <label class="tg" style="--c:var(--mute)"><input id="st" type="checkbox" checked>קו משיק ב־t₁<i class="d"></i></label>
+    <label class="tg" style="--c:var(--v)"><input id="sv" type="checkbox">מהירות רגעית ב־t₁<i></i></label>
+    <label class="tg"><input id="gr" type="checkbox" checked>משבצות<span id="cell" style="margin-inline-start:auto;font-weight:400;color:var(--mute)"></span></label>
+   </div>
+  </div>
+ </details>
 </main>
-<style>
-.low{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;padding-block:28px 36px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line)}
-thead th{font-weight:500;font-size:14px;color:var(--mute)}tr.last td{font-weight:700;color:var(--v)}tr.on td{background:var(--soft);font-weight:700}
-.note ul{margin:0;padding-inline-start:20px}.note li{margin-bottom:10px}
-@media(max-width:700px){.low{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}}
-</style>
-<section class="w low">
- <div><h2>ככל ש־Δt קטן, המהירות הממוצעת מתקרבת למהירות הרגעית</h2>
-  <table><thead><tr><th>Δt (שנ׳)</th><th>|Δr| (מ׳)</th><th>מהירות ממוצעת (מ׳/שנ׳)</th><th>סטייה מהמשיק</th></tr></thead><tbody id="tb"></tbody></table>
-  <p class="hint">כל השורות מחושבות מאותו רגע התחלה t₁ שנבחר.</p></div>
- <div class="note"><h2>מה רואים</h2><ul>
-  <li>וקטור ההעתק <bdi dir="ltr">Δr</bdi> הוא המיתר שמחבר את מקום הקרון ב־t₁ למקומו ב־t₂.</li>
-  <li>המהירות הממוצעת <bdi dir="ltr">v̄ = Δr / Δt</bdi> היא באותו כיוון כמו <bdi dir="ltr">Δr</bdi>. כשהמסלול מתעקל, המיתר חותך את העקומה ולא משיק לה.</li>
-  <li>כשמקצרים את Δt, המיתר מתקצר, ו־Δr מתקצר יחד עם Δt. לכן הגודל של <bdi dir="ltr">v̄</bdi> לא מתאפס, וכיוונו מתקרב לכיוון המשיק.</li>
-  <li>בגבול <bdi dir="ltr">Δt → 0</bdi> מתקבלת המהירות הרגעית: וקטור שמשיק למסלול.</li>
-  <li>החישוב מניח מסילה ללא חיכוך. הקרון יוצא מ־t = 0 במהירות של 1.5 מ׳/שנ׳, וגלגלים עליונים ותחתונים מחזיקים אותו על המסילה.</li>
- </ul></div>
-</section>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),G=10,V0=1.5,H0=30,PC='#7b1fa2',VC='#1257d6',INK='#2c1523';
@@ -178,12 +167,9 @@ function draw(){
  $('r1').textContent=t1.toFixed(2)+' שנ׳';$('r2').textContent=t2.toFixed(A.d<.1?3:2)+' שנ׳';$('rd').textContent=A.d.toFixed(A.d<.1?3:2)+' שנ׳';$('rr').textContent=Math.hypot(A.dx,A.dy).toFixed(A.d<.1?3:1)+' מ׳';$('ra').textContent=sp.toFixed(1)+' מ׳/שנ׳';$('rg').textContent=dg.toFixed(1)+'°';
  $('msg').textContent=dg<1?`המהירות הממוצעת כמעט משיקה למסלול. המהירות הרגעית ב־t₁: ${A.p.v.toFixed(1)} מ׳/שנ׳`:`הווקטור סוטה מכיוון המשיק ב־${dg.toFixed(1)}°`;
  $('tm').value=tc/T*1000}
-function table(){
- const r=[2,1,.5,.25,.1,.05,.01,.001].filter(d=>t1+d<=T).map(d=>{const A=avg(t1,t1+d);return`<tr${Math.abs(d-(t2-t1))<1e-6?' class="on"':''}><td><bdi dir="ltr">${d}</bdi></td><td><bdi dir="ltr">${Math.hypot(A.dx,A.dy).toFixed(d<.1?4:2)}</bdi></td><td><bdi dir="ltr">${Math.hypot(A.vx,A.vy).toFixed(2)}</bdi></td><td><bdi dir="ltr">${dev(A).toFixed(d<.1?2:1)}°</bdi></td></tr>`});
- $('tb').innerHTML=r.join('')+`<tr class="last"><td>רגעית</td><td></td><td><bdi dir="ltr">${at(t1).v.toFixed(2)}</bdi></td><td><bdi dir="ltr">0°</bdi></td></tr>`}
 const nT=()=>Math.floor(T/dt+1e-9);
 function sync(){const n=nT();$('s1').max=n-1;$('s2').max=n;$('s1').value=Math.round(t1/dt);$('s2').value=Math.round(t2/dt);$('o1').textContent=t1.toFixed(2)+' שנ׳';$('o2').textContent=t2.toFixed((t2-t1)<.1?3:2)+' שנ׳';
- $('odt').textContent=dt.toFixed(2)+' שנ׳';$('osp').textContent=+$('sp').value===1?'זמן אמת':'×'+(+$('sp').value).toFixed(1);$('olen').textContent='×'+(+$('len').value).toFixed(1);$('play').textContent=playing?'השהיה':'הפעלה';table();draw()}
+ $('odt').textContent=dt.toFixed(2)+' שנ׳';$('osp').textContent=+$('sp').value===1?'זמן אמת':'×'+(+$('sp').value).toFixed(1);$('olen').textContent='×'+(+$('len').value).toFixed(1);$('play').textContent=playing?'השהיה':'הפעלה';draw()}
 function setT1(k){anim=null;t1=Math.max(0,Math.min(nT()-1,k))*dt;if(t2<=t1+1e-9)t2=Math.min(nT(),Math.round(t1/dt)+1)*dt;if(!playing)tc=t1;sync()}
 function setT2(k){anim=null;k=Math.max(0,Math.min(nT(),k));if(k*dt<=t1+1e-9){if(k*dt<t1-1e-9){t2=t1;t1=k*dt}else t2=t1+dt}else t2=k*dt;if(!playing)tc=t1;sync()}
 $('s1').oninput=()=>setT1(+$('s1').value);$('s2').oninput=()=>setT2(+$('s2').value);
@@ -201,8 +187,9 @@ dt=+$('dt').value;{const k=P.findIndex(p=>p.x>=45);t1=Math.round(P[k].t/dt)*dt;t
 $('tm').step='any';sync();layout();
 const ro=new ResizeObserver(layout);ro.observe(cv);document.fonts?.ready.then(layout);
 const tick=n=>{const d=Math.min((n-last)/1000,.1);last=n;
- if(anim){const D=anim.d*Math.exp(-(n-anim.s)/1000*1.1);t2=t1+Math.max(.001,D);if(D<=.001)anim=null;$('o2').textContent=t2.toFixed(3)+' שנ׳';$('s2').value=Math.round(t2/dt);if(!anim)table();draw()}
+ if(anim){const D=anim.d*Math.exp(-(n-anim.s)/1000*1.1);t2=t1+Math.max(.001,D);if(D<=.001)anim=null;$('o2').textContent=t2.toFixed(3)+' שנ׳';$('s2').value=Math.round(t2/dt);draw()}
  if(playing){tc+=d*$('sp').value;if(tc>=T){tc=T;playing=false;$('play').textContent='הפעלה'}draw()}
  requestAnimationFrame(tick)};requestAnimationFrame(n=>{last=n;tick(n)});
+//window.__t={T,at,avg,dev,get:()=>[t1,t2,dt]};
 }
 </script></body></html>
