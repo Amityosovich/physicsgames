@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סימולציה: חוק הוק</title>
+<meta name="claude:search" content="סימולציה אינטראקטיבית למדידת חוק הוק: קפיץ תלוי על כן עם כף, סרגל וזכוכית מגדלת. גוררים לכף משקולות של 100, 200 ו-300 גרם, תפוח, בקבוק מים או טוש, או מניחים מגנט מתחת לכף, ומודדים את אורך הקפיץ. אפשר לבחור בין שלושה קפיצים, לרשום מדידות בטבלה ולראות גרף כוח מול התארכות. Hooke's law spring lab simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#f6f5f1,#1b1f24);--ink:light-dark(#1b1f23,#eceef0);--mute:light-dark(#5d646b,#a3abb3);--line:light-dark(#dcdad3,#30363d);--red:#e0301e;--blue:light-dark(#1f6fb5,#5aa9e6);--table:light-dark(#bfe0f2,#1d3b50);--wall:light-dark(#fbfaf7,#171b20);--metal:light-dark(#6d757d,#8a939b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gS" x1="0" x2="1"><stop offset="0" stop-color="#8f979e"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#7d858c"/></linearGradient>
+<linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#a7801f"/><stop offset=".45" stop-color="#f7dd7a"/><stop offset="1" stop-color="#9a7418"/></linearGradient>
+<linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#9c4f26"/><stop offset=".45" stop-color="#f0a873"/><stop offset="1" stop-color="#8a421d"/></linearGradient>
+<radialGradient id="gA" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#d42a1e"/><stop offset="1" stop-color="#8e1410"/></radialGradient>
+<linearGradient id="gP" x1="0" x2="1"><stop offset="0" stop-color="#5a6168"/><stop offset=".5" stop-color="#b9c0c6"/><stop offset="1" stop-color="#555c63"/></linearGradient>
+<linearGradient id="gD" y1="0" y2="1" x1="0" x2="0"><stop offset="0" stop-color="#e0a352"/><stop offset="1" stop-color="#a8651f"/></linearGradient>
+</defs>
+</svg>
+
+<style>
+header{background:var(--blue);color:#fff;padding:10px 0}
+header .wrap{max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+header .logo{height:48px;width:auto;background:#fff;border-radius:10px;padding:4px 8px;flex:none}
+header h1{font-size:clamp(22px,2.6vw,30px);font-weight:700}
+header p{margin:0;opacity:.92;font-size:14px}
+</style>
+<header><div class="wrap">
+<img class="logo" src="data:image/webp;base64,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" alt="עמית לכיתה">
+<h1>חוק הוק — מתיחת קפיץ</h1>
+<p>גררו משקולות או חפצים אל הכף (או הקישו עליהם), קראו בסרגל את אורך הקפיץ, ורשמו את המדידה בטבלה. הקשה על פריט שעל הכף מחזירה אותו למגש. אפשר גם למשוך את הכף עצמה למטה, ולהרים או להוריד את המגנט.</p>
+</div></header>
+
+<style>
+.lab{display:grid;gap:14px;padding-block:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"rig" "panel" "data"}
+.rig{grid-area:rig}.panel{grid-area:panel}.meas{grid-area:data}
+@media(min-width:1000px) and (min-height:560px){
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.lab{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:12px;gap:12px;grid-template-columns:280px minmax(0,1fr) minmax(320px,30vw);grid-template-areas:"panel rig data"}
+.rig{min-height:0;padding:8px}
+#app{flex:1;min-height:0;max-height:none!important}
+.tray{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important}
+.tile{min-height:0!important;padding:4px 2px!important;font-size:11.5px!important}
+.tile svg{height:34px!important;width:56px!important}
+.panel{overflow:auto;gap:10px!important}
+.box{padding:10px 12px!important}.box h2{font-size:15px!important;margin-bottom:6px!important}
+.springs svg{height:34px!important}
+.num b{font-size:20px!important}
+#lens{max-width:140px!important}
+.tog label{min-height:30px!important;font-size:14px!important}
+.btn{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}
+.meas{display:flex!important;flex-direction:column;gap:10px!important;padding:0!important;min-height:0}
+.meas .tbl{flex:1;min-height:0;display:flex;flex-direction:column}
+.meas .tbl .scroll{flex:1;min-height:0;overflow:auto}
+.meas h2{font-size:17px!important}
+.meas p{font-size:13px!important;margin-bottom:6px!important}
+#graph{height:clamp(190px,36vh,320px)!important}
+.meas table{font-size:13px}.meas th,.meas td{padding:4px 5px}.meas td:nth-child(3){white-space:normal;min-width:6em}.meas td:nth-child(1),.meas th:nth-child(1){display:none}.meas td input{width:4.2em;font-size:14px;padding:3px 4px}
+}
+.rig{background:var(--wall);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}
+#app{width:100%;height:auto;max-height:78vh;display:block;touch-action:none;user-select:none}
+#app .it{cursor:grab}#pan{cursor:ns-resize}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tile{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;user-select:none;min-height:96px;font-size:13px;line-height:1.2;text-align:center}
+.tile svg{height:50px;width:76px;pointer-events:none;direction:ltr}
+.tile b{font-weight:500}
+.tile .n{position:absolute;top:4px;inset-inline-start:6px;font-size:12px;color:var(--mute)}
+.tile[disabled]{opacity:.35;cursor:default}
+.tile:not([disabled]):hover{border-color:var(--blue)}
+.ghost{position:fixed;pointer-events:none;z-index:9;width:90px;height:90px;transform:translate(-50%,-70%);filter:drop-shadow(0 6px 8px #0005)}
+.ghost svg{width:100%;height:100%;direction:ltr}
+.status{min-height:24px;font-size:15px;color:var(--red);font-weight:500;padding-inline:4px}
+</style>
+<main class="wrap lab">
+<section class="rig" aria-label="מערכת הניסוי">
+<svg id="app" viewBox="0 0 480 640" style="direction:ltr" role="img" aria-label="כן עם קפיץ תלוי, כף וסרגל">
+<rect x="0" y="590" width="480" height="50" fill="var(--table)"/>
+<rect x="0" y="580" width="150" height="10" rx="3" fill="#4b5157"/>
+<rect x="16" y="30" width="11" height="552" rx="3" fill="url(#gP)"/>
+<rect x="14" y="36" width="300" height="9" rx="3" fill="url(#gP)"/>
+<rect x="270" y="44" width="20" height="10" rx="2" fill="#4b5157"/>
+<path d="M280 54 V64 a4 4 0 1 0 0.1 0" stroke="#4b5157" stroke-width="2.2" fill="none"/>
+<rect x="26" y="110" width="126" height="7" rx="2" fill="#7d858c"/>
+<rect x="26" y="500" width="126" height="7" rx="2" fill="#7d858c"/>
+<rect x="150" y="58" width="56" height="530" rx="2" fill="#f4dd6c" stroke="#b89b2a" stroke-width="1"/>
+<g id="ruler"></g>
+<text x="178" y="582" text-anchor="middle" font-size="10" font-weight="700" fill="#3b3212">cm</text>
+<g id="mag"></g>
+<g id="l0">
+<line x1="150" x2="320" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="146" text-anchor="end" font-size="10" font-weight="500" fill="var(--blue)" dy="3.5">אורך רפוי</text>
+</g>
+<path id="spr1" fill="none" stroke="#4f5860" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="spr2" fill="none" stroke="#d7dde2" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/>
+<g id="pan">
+<circle cx="0" cy="3" r="3" fill="none" stroke="#4b5157" stroke-width="1.6"/>
+<path d="M0 5 L-52 34 M0 5 L52 34 M0 5 L0 34" stroke="#555" stroke-width=".9"/>
+<g transform="translate(0 34)">
+<path d="M-57 0 Q0 28 57 0 Z" fill="url(#gD)" stroke="#7a4512" stroke-width="1"/>
+<ellipse cx="0" cy="0" rx="57" ry="3" fill="#f0bd73" stroke="#7a4512" stroke-width=".8"/>
+<g id="load" transform="translate(0 2)"></g>
+</g>
+</g>
+<g id="ptr">
+<line x1="264" x2="214" stroke="var(--ink)" stroke-width="2"/>
+<path d="M206 0 L218 -6 L218 6 Z" fill="var(--ink)"/>
+<path d="M140 -9 L152 0 L140 9 Z" fill="var(--ink)" transform="translate(-2 0)"/>
+<text id="ptrT" x="134" text-anchor="end" font-size="10" font-weight="700" fill="var(--ink)" dy="3.5">אורך נוכחי</text>
+</g>
+<g id="fbd"></g>
+</svg>
+<div class="status" id="status" role="status"></div>
+<div class="tray" id="tray" aria-label="מגש משקולות וחפצים"></div>
+</section>
+
+<style>
+.panel{display:flex;flex-direction:column;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h2{font-size:18px;font-weight:500;margin-bottom:10px}
+.springs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.springs button{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;font-size:14px}
+.springs button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}
+.springs svg{width:34px;height:46px}
+.springs small{color:var(--mute);font-size:12px;white-space:nowrap}
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.nums{display:flex;flex-direction:column;gap:8px}
+.num{font-size:14px;color:var(--mute)}
+.num b{display:block;font-size:26px;color:var(--ink);font-weight:700;line-height:1.15}
+.num.l0 b{color:var(--blue)}.num.lc b{color:var(--ink)}
+#lens{width:100%;max-width:220px;height:auto;justify-self:center;direction:ltr}
+.tog{display:flex;flex-direction:column;gap:6px}
+.tog label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.onpan{font-size:15px;margin:0 0 10px}.magrow{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:10px}.magrow input{width:100%;accent-color:var(--red);min-height:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-size:15px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:500}
+.btn:hover{border-color:var(--blue)}
+</style>
+<aside class="panel">
+<div class="box">
+<h2>בחירת קפיץ</h2>
+<div class="springs" id="springs"></div>
+</div>
+<div class="box">
+<h2>קריאה</h2>
+<div class="read">
+<div class="nums">
+<div class="num l0">אורך רפוי L₀<b id="rL0"></b></div>
+<div class="num lc">אורך נוכחי L<b id="rL"></b></div>
+<div class="num">התארכות ΔL<b id="rX"></b></div>
+</div>
+<svg id="lens" viewBox="0 0 200 200" aria-label="זכוכית מגדלת על הסרגל">
+<defs><clipPath id="lc"><circle cx="100" cy="100" r="90"/></clipPath></defs>
+<circle cx="100" cy="100" r="96" fill="#3b4147"/>
+<g clip-path="url(#lc)"><rect width="200" height="200" fill="#fbfaf7"/><g id="lensG"></g></g>
+<circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+</svg>
+</div>
+</div>
+<div class="box">
+<h2>על הכף</h2>
+<p class="onpan" id="onpan"></p>
+<label id="magRow" class="magrow" hidden>גובה המגנט (גררו את המגנט או הזיזו כאן)<input type="range" id="hs" min="0" max="400" step="1" value="0"></label>
+<div class="row">
+<button class="btn pri" id="rec">רשמו מדידה בטבלה</button>
+<button class="btn" id="empty">רוקנו את הכף</button>
+</div>
+</div>
+<div class="box tog">
+<h2>הגדרות</h2>
+<button class="btn" id="fbdB" aria-pressed="true" style="margin-bottom:6px">הסתרת תרשים הכוחות</button>
+<label><input type="checkbox" id="tL"> הצגת אורך הקפיץ כמספר</label>
+<label><input type="checkbox" id="tK"> הצגת קבוע הקפיץ k</label>
+<label><input type="checkbox" id="tT"> מצב מורה: מסות וכוח המגנט</label>
+</div>
+</aside>
+
+<style>
+.meas{display:grid;gap:20px;padding-bottom:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.meas{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.meas h2{font-size:24px;font-weight:500;margin-bottom:6px}
+.meas p{margin:0 0 10px;color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td input{width:5.5em;font-size:16px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+td .x{border:0;background:none;color:var(--mute);min-width:36px;min-height:36px;font-size:18px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+#graph{width:100%;height:300px;display:block;direction:ltr}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;padding:12px 0}
+</style>
+<section class="meas">
+<div class="tbl">
+<h2>טבלת מדידות</h2>
+<p>כשהאורך מוסתר, הקלידו בעמודה L את הקריאה מהסרגל. ΔL = L − L₀</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>קפיץ</th><th>על הכף</th><th>m (g)</th><th>F (N)</th><th>L (cm)</th><th>ΔL (cm)</th><th></th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<div class="empty" id="tbEmpty">עוד אין מדידות. שימו משהו על הכף ולחצו „רשמו מדידה בטבלה”.</div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="copy">העתקת הטבלה</button>
+<button class="btn" id="clear">מחיקת כל המדידות</button>
+</div>
+</div>
+<div>
+<h2>גרף ΔL כתלות ב-F</h2>
+<p>רק מדידות שבהן הכוח ידוע (משקולות בלבד) נכנסות לגרף. g = 9.8 m/s²</p>
+<div class="leg" id="leg"></div>
+<svg id="graph"></svg>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);const u=s=>'\u2066'+s+'\u2069';
+const S=7,TOP=70,L0=10,CX=280,TT=590,PANH=47,MAGH=44,G=9.8,MAGF=4,MD0=6,LMAXR=70;
+const SPR=[{k:10,n:'דק',w:1.3,R:10,c:'#2f7fc1'},{k:20,n:'בינוני',w:2.3,R:11.5,c:'#d9822b'},{k:30,n:'עבה',w:3.5,R:13,c:'#3a9d5d'}];
+const wt=(w,h,g,lab)=>`<rect x="-3" y="${-h-6}" width="6" height="7" rx="1.5" fill="url(#${g})" stroke="#0005" stroke-width=".5"/><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="2" fill="url(#${g})" stroke="#0005" stroke-width=".6"/><ellipse cx="0" cy="${-h}" rx="${w/2}" ry="2.4" fill="url(#${g})" stroke="#0004" stroke-width=".5"/><text y="${-h/2+3}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2a2418" font-family="Rubik,Arial">${lab}</text>`;
+const K={
+w100:{n:'משקולת '+u('100 g'),m:100,known:1,c:5,h:12,svg:wt(34,12,'gS','100 g')},
+w200:{n:'משקולת '+u('200 g'),m:200,known:1,c:5,h:17,svg:wt(38,17,'gB','200 g')},
+w300:{n:'משקולת '+u('300 g'),m:300,known:1,c:5,h:22,svg:wt(42,22,'gC','300 g')},
+apple:{n:'תפוח',m:182,c:1,h:32,svg:`<circle cy="-16" r="16" fill="url(#gA)"/><path d="M0 -30 q1 -6 4 -9" stroke="#5a3b1a" stroke-width="2" fill="none"/><path d="M4 -36 q8 -6 13 0 q-7 5 -13 0z" fill="#4c9a2a"/>`},
+bottle:{n:'בקבוק מים ½ ליטר',m:523,c:1,h:82,svg:`<rect x="-14" y="-62" width="28" height="62" rx="7" fill="#d9eef9" fill-opacity=".6" stroke="#6aa8cc"/><rect x="-12.5" y="-54" width="25" height="52.5" rx="6" fill="#5fb0e3" opacity=".8"/><path d="M-14 -56 Q-14 -66 -6 -70 H6 Q14 -66 14 -56" fill="#d9eef9" fill-opacity=".6" stroke="#6aa8cc"/><rect x="-6" y="-75" width="12" height="6" fill="#d9eef9" stroke="#6aa8cc"/><rect x="-7" y="-82" width="14" height="8" rx="2" fill="#1f6fb5"/><rect x="-14" y="-38" width="28" height="12" fill="#fff" opacity=".9"/><text y="-29.5" text-anchor="middle" font-size="7" fill="#1f6fb5" font-family="Rubik,Arial">מים</text>`},
+marker:{n:'טוש לוח',m:17,c:1,h:11,svg:`<rect x="-30" y="-10" width="48" height="10" rx="3" fill="#f4f4f2" stroke="#8a8a8a" stroke-width=".7"/><rect x="16" y="-10.5" width="18" height="11" rx="3" fill="#1c1c1c"/><path d="M-30 -8 L-37 -6 L-37 -4 L-30 -2 Z" fill="#1c1c1c"/><text x="-6" y="-2.6" text-anchor="middle" font-size="6" fill="#444" font-family="Rubik,Arial">WB</text>`},
+magnet:{n:'מגנט',c:1,h:44,mag:1,svg:`<rect x="-15" y="-44" width="30" height="22" rx="2" fill="#d8352a"/><rect x="-15" y="-22" width="30" height="22" rx="2" fill="#2c66c4"/><text y="-28" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Rubik,Arial">N</text><text y="-6" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Rubik,Arial">S</text>`}
+};
+const ORDER=['w100','w200','w300','apple','bottle','marker','magnet'];
+let st={hs:0,fbd:true,spr:0,pan:[],mag:false,showL:false,showK:true,teach:false,rows:[]};
+try{const s=JSON.parse(localStorage.getItem('hooke1')||'null');if(s)Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('hooke1',JSON.stringify(st))}catch(e){}};
+const f1=x=>x.toFixed(1),hasK=k=>st.pan.filter(p=>p===k).length;
+const left=k=>K[k].mag?(st.mag?0:1):K[k].c-hasK(k);
+const massKg=()=>st.pan.reduce((a,k)=>a+K[k].m,0)/1000;
+const Lmax=()=>(TT-PANH-TOP-(st.mag?MAGH+st.hs:0))/S;
+const magF=l=>{if(!st.mag)return 0;const d=Math.max(0,Lmax()-l);return 1.5*(35/(d+35))**2+3*Math.exp(-d/0.3)};
+const forceAt=l=>massKg()*G+magF(l);
+const Leq=()=>{const k=SPR[st.spr].k,lm=Lmax();for(let l=L0;l<=lm;l+=0.02)if(k*(l-L0)/100>=forceAt(l))return l;return lm+1};
+const hsMax=()=>Math.max(0,Math.min(400,TT-MAGH-(TOP+L*S+PANH)));
+let L=Math.min(Leq(),Lmax()),v=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ruler */
+{let h='';for(let c=0;c<=LMAXR;c++){const y=TOP+c*S,len=c%5?9:18;h+=`<line x1="${206-len}" x2="206" y1="${y}" y2="${y}" stroke="#3b3212" stroke-width="${c%5?.7:1.2}"/>`;if(c<LMAXR)h+=`<line x1="202" x2="206" y1="${y+S/2}" y2="${y+S/2}" stroke="#3b3212" stroke-width=".5"/>`;if(c%5===0)h+=`<text x="172" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#3b3212">${c}</text>`;else h+=`<text x="181" y="${y+2.4}" text-anchor="middle" font-size="6" fill="#6b5d24">${c}</text>`}$('#ruler').innerHTML=h}
+document.querySelector('#l0 line').setAttribute('y1',TOP+L0*S);document.querySelector('#l0 line').setAttribute('y2',TOP+L0*S);document.querySelector('#l0 text').setAttribute('y',TOP+L0*S);
+$('#rL0').textContent=u(f1(L0)+' cm');
+
+/* spring tiles */
+function springSVG(s,len){let d=`M17 2 V6`;const n=7,R=s.R*0.75,ph=(len-8)/n;for(let i=0;i<=n*16;i++){const t=i/16;d+=` L${(17+R*Math.sin(2*Math.PI*t)).toFixed(2)} ${(6+ph*t).toFixed(2)}`}d+=` L17 ${len}`;return `<path d="${d}" fill="none" stroke="#4f5860" stroke-width="${s.w}" stroke-linejoin="round"/>`}
+function drawSprings(){$('#springs').innerHTML=SPR.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===st.spr}"><svg viewBox="0 0 34 46">${springSVG(s,44)}</svg>קפיץ ${s.n}<small>${u(st.showK?'k = '+s.k+' N/m':'k = ?')}</small></button>`).join('')}
+$('#springs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.spr=+b.dataset.s;drawSprings();save();if(reduce.matches)L=Math.min(Leq(),Lmax())});
+
+/* tray */
+const vb=k=>`-46 ${-(K[k].h+10)} 92 ${K[k].h+14}`;
+function drawTray(){$('#tray').innerHTML=ORDER.map(k=>{const n=left(k),it=K[k];const extra=st.teach&&!it.known?(it.mag?' '+u('≤ 4.5 N'):' '+u(it.m+' g')):'';return `<button class="tile" data-k="${k}" ${n?'':'disabled'} aria-label="${it.n}"><span class="n">×${n}</span><svg viewBox="${vb(k)}">${it.svg}</svg><b>${it.n}${extra}</b></button>`}).join('')}
+
+/* load on pan */
+function drawLoad(){let y=0,h='';st.pan.forEach((k,i)=>{h+=`<g class="it" data-i="${i}" transform="translate(0 ${-y})">${K[k].svg}</g>`;y+=K[k].h+1});$('#load').innerHTML=h;
+$('#magRow').hidden=!st.mag;$('#hs').value=st.hs;$('#mag').innerHTML=st.mag?`<g class="it" data-m="1"><rect id="magSup" x="${CX-24}" width="48" rx="2" fill="#8a939b" stroke="#5b6268"/><g id="magG"><path id="magF" d="M-8 -${MAGH} q-6 -14 -18 -20 M8 -${MAGH} q6 -14 18 -20 M0 -${MAGH} v-22" stroke="#c44" stroke-width=".9" fill="none" stroke-dasharray="2 3" opacity=".75"/>${K.magnet.svg}</g></g>`:'';
+$('#onpan').textContent=desc()||'הכף ריקה.';
+const kg=massKg(),unk=st.pan.some(k=>!K[k].known);
+if(st.pan.length&&!unk)$('#onpan').textContent+=`  —  מסה כוללת ${u(Math.round(kg*1000)+' g')}, משקל ${u((kg*G).toFixed(2)+' N')}`;
+else if(st.pan.length&&st.teach)$('#onpan').textContent+=`  —  מסה כוללת ${u(Math.round(kg*1000)+' g')}`;
+drawTray();save()}
+function desc(){const parts=[];for(const k of ORDER){if(K[k].mag)continue;const n=hasK(k);if(!n)continue;parts.push(K[k].known?u(`${n}×${K[k].m} g`):K[k].n)}if(st.mag)parts.push('מגנט מתחת לכף');return parts.join(', ')}
+function add(k){if(!left(k))return;if(K[k].mag)st.mag=true;else st.pan.push(k);drawLoad()}
+
+/* drag */
+let drag=null;
+function inRig(x,y){const r=$('#app').getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
+function startDrag(e,k,from){e.preventDefault();const g=document.createElement('div');g.className='ghost';g.innerHTML=`<svg viewBox="${vb(k)}">${K[k].svg}</svg>`;g.style.display='none';document.body.append(g);drag={k,from,x0:e.clientX,y0:e.clientY,moved:false,g}}
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6){drag.moved=true;drag.g.style.display='block';if(drag.el)drag.el.style.opacity=.25}if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;d.g.remove();if(d.el)d.el.style.opacity='';if(cancel)return;const inside=inRig(e.clientX,e.clientY);
+if(d.from==='tray'){if(!d.moved||inside)add(d.k)}
+else{if(!d.moved||!inside){if(d.from==='mag')st.mag=false;else st.pan.splice(d.i,1);drawLoad()}}}
+addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
+$('#tray').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.disabled||e.button>0)return;startDrag(e,t.dataset.k,'tray')});
+$('#tray').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t&&e.detail===0)add(t.dataset.k)});
+$('#app').addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||e.button>0)return;if(it.dataset.m){e.preventDefault();md={y0:svgY(e),h0:st.hs,moved:false};return}else{const i=+it.dataset.i;startDrag(e,st.pan[i],'pan');drag.i=i}drag.el=it});
+$('#empty').onclick=()=>{st.pan=[];st.mag=false;st.hs=0;drawLoad()};
+
+/* render dynamic parts */
+function render(){const s=SPR[st.spr],end=TOP+L*S,e=5,n=12,len=end-TOP-2*e;let d=`M${CX} ${TOP} V${TOP+e}`;for(let i=0;i<=n*20;i++){const t=i/20;d+=` L${(CX+s.R*Math.sin(2*Math.PI*t)).toFixed(2)} ${(TOP+e+len*t/n).toFixed(2)}`}d+=` L${CX} ${end}`;
+const a=$('#spr1'),b=$('#spr2');a.setAttribute('d',d);a.setAttribute('stroke-width',s.w);b.setAttribute('d',d);b.setAttribute('stroke-width',s.w*.33);b.setAttribute('transform','translate(-0.4 -0.4)');
+$('#pan').setAttribute('transform',`translate(${CX} ${end})`);if(st.fbd)drawFBD(end);if(st.mag){const ty=TT-st.hs;$('#magG').setAttribute('transform',`translate(${CX} ${ty})`);const sp=$('#magSup');sp.setAttribute('y',ty);sp.setAttribute('height',Math.max(0,st.hs));sp.style.display=st.hs>0.5?'':'none'}$('#ptr').setAttribute('transform',`translate(0 ${end})`);
+document.querySelector('#l0 text').style.opacity=Math.abs(L-L0)<1.6?0:1;$('#ptrT').textContent=st.showL?`L = ${f1(L)} cm`:'אורך נוכחי';
+$('#rL').textContent=st.showL?u(f1(L)+' cm'):'קראו בסרגל';$('#rX').textContent=st.showL?u(f1(L-L0)+' cm'):'—';
+/* lens: 40 px per cm */
+const P=40;let h='<rect x="70" y="0" width="70" height="200" fill="#f4dd6c" stroke="#b89b2a"/>';const lo=Math.floor((L-2.6)*10),hi=Math.ceil((L+2.6)*10);
+for(let mm=Math.max(0,lo);mm<=Math.min(LMAXR*10,hi);mm++){const y=100+(mm/10-L)*P,big=mm%10===0,mid=mm%5===0;const ln=big?30:mid?20:11;h+=`<line x1="${140-ln}" x2="140" y1="${y}" y2="${y}" stroke="#3b3212" stroke-width="${big?1.6:.9}"/>`;if(big)h+=`<text x="96" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#3b3212">${mm/10}</text>`}
+const y0=100+(L0-L)*P;if(y0>-5&&y0<205)h+=`<line x1="70" x2="200" y1="${y0}" y2="${y0}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="7 4"/>`;
+h+=`<line x1="140" x2="200" y1="100" y2="100" stroke="#1b1f23" stroke-width="2.5"/><path d="M138 100 L156 91 L156 109 Z" fill="#1b1f23"/><line x1="70" x2="140" y1="100" y2="100" stroke="#1b1f23" stroke-width=".8" opacity=".7"/>`;
+$('#lensG').innerHTML=h;
+const rest=!pd&&L>=Lmax()-1e-3&&Leq()>Lmax()+1e-3;$('#status').style.color=pd?'var(--ink)':'';$('#status').textContent=pd?'מושכים את הכף למטה בכוח חיצוני F. שחררו כדי לראות את הקפיץ חוזר.':rest?(st.mag?'הכף נצמדה למגנט. הורידו את המגנט כדי לשחרר אותה.':'הכף נשענת על השולחן — הקפיץ לא יכול להימתח יותר. הורידו משקל או בחרו קפיץ קשיח יותר.'):''}
+
+/* raising / lowering the magnet */
+let md=null;
+addEventListener('pointermove',e=>{if(!md)return;const dy=md.y0-svgY(e);if(Math.abs(dy)>3)md.moved=true;if(md.moved){st.hs=Math.max(0,Math.min(hsMax(),md.h0+dy));$('#hs').value=st.hs}});
+addEventListener('pointerup',e=>{if(!md)return;const m=md;md=null;if(!m.moved||!inRig(e.clientX,e.clientY)){st.mag=false;st.hs=0;drawLoad()}else save()});
+addEventListener('pointercancel',()=>{md=null});
+$('#hs').addEventListener('input',e=>{st.hs=Math.max(0,Math.min(hsMax(),+e.target.value));e.target.value=st.hs;save()});
+/* pulling the pan down */
+let pd=null;const svgY=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('#app').getScreenCTM().inverse());return pt.y};
+$('#pan').addEventListener('pointerdown',e=>{if(e.target.closest('.it')||e.button>0)return;e.preventDefault();e.stopPropagation();pd={off:svgY(e)-(TOP+L*S)};v=0});
+addEventListener('pointermove',e=>{if(!pd)return;const lo=Math.min(Leq(),Lmax()),y=svgY(e)-pd.off;L=Math.max(lo,Math.min(Lmax(),(y-TOP)/S))});
+const relPan=()=>{if(pd){pd=null;v=0}};addEventListener('pointerup',relPan);addEventListener('pointercancel',relPan);
+/* force diagram: forces on pan + load */
+function drawFBD(end){const k=SPR[st.spr].k,x=(L-L0)/100,Fk=Math.max(0,k*x),W=massKg()*G,Fm=magF(L);
+const rest=!pd&&L>=Lmax()-1e-3&&W+Fm>Fk+1e-3,N=rest?W+Fm-Fk:0,Fx=pd?Math.max(0,Fk-W-Fm):0;
+const unk=st.pan.some(q=>!K[q].known),num=st.showL||st.teach;
+const f=[{n:'F',sub:'k',v:Fk,d:-1,ok:num},{n:'N',sub:'',v:N,d:-1,ok:num&&(!unk&&!st.mag||st.teach)},{n:'F',sub:'G',v:W,d:1,ok:num&&(!unk||st.teach)},{n:'F',sub:'m',v:Fm,d:1,ok:st.teach},{n:'F',sub:'ext',v:Fx,d:1,ok:num&&(!unk&&!st.mag||st.teach)}].filter(a=>a.v>0.005);
+const ups=f.filter(a=>a.d<0),dns=f.filter(a=>a.d>0),x0=CX+100,y0=end+34;let h='';
+const mu=Math.max(0.01,...ups.map(a=>a.v)),md=Math.max(0.01,...dns.map(a=>a.v));
+const sc=Math.min(22,(y0-95)/mu,(632-y0)/md);
+[ups,dns].forEach(g=>{const tips=[];g.forEach((a,i)=>{const xx=x0+(i-(g.length-1)/2)*12,len=a.v*sc,y1=y0+a.d*len,hd=Math.min(8,len*.6);
+h+=`<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y1-a.d*hd*.8}" stroke="var(--red)" stroke-width="2.6"/><path d="M${xx} ${y1} L${xx-5} ${y1-a.d*hd} L${xx+5} ${y1-a.d*hd} Z" fill="var(--red)"/>`;
+tips.push({a,y:y1+(a.d<0?4:4)})});
+tips.sort((p,q)=>p.y-q.y);for(let i=1;i<tips.length;i++)if(tips[i].y-tips[i-1].y<13)tips[i].y=tips[i-1].y+13;
+tips.forEach(({a,y})=>{const lbl=`${a.n}${a.sub?`<tspan dy="3" font-size="8">${a.sub}</tspan><tspan dy="-3"> </tspan>`:' '}${a.ok?'= '+a.v.toFixed(2)+' N':''}`;
+h+=`<text x="${x0+8+g.length*6}" y="${Math.min(636,y)}" font-size="11" font-weight="700" fill="var(--red)" font-style="italic">${lbl}</text>`})});
+h+=`<circle cx="${x0}" cy="${y0}" r="3.2" fill="var(--ink)"/>`;if(!f.length)h+=`<text x="${x0+8}" y="${y0+4}" font-size="9" fill="var(--mute)">אין כוחות</text>`;
+$('#fbd').innerHTML=h}
+/* physics */
+let last=performance.now();
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;const k=SPR[st.spr].k,lm=Lmax(),m=massKg()+.06,w=Math.sqrt(k/m);
+if(pd){v=0}else if(reduce.matches){L=Math.min(Leq(),lm);v=0}else{for(let i=0;i<8;i++){const h=dt/8,x=(L-L0)/100;const acc=(forceAt(L)-k*x)/m-2*.3*w*v;v+=acc*h;L+=v*h*100;if(L>lm){L=lm;if(v>0)v=0}if(L<0.5){L=0.5;v=0}}}
+render();requestAnimationFrame(loop)}
+
+/* toggles */
+const tL=$('#tL'),tK=$('#tK'),tT=$('#tT');tL.checked=st.showL;tK.checked=st.showK;tT.checked=st.teach;
+const fb=$('#fbdB');const setF=()=>{fb.textContent=st.fbd?'הסתרת תרשים הכוחות':'הצגת תרשים הכוחות';fb.setAttribute('aria-pressed',st.fbd);$('#fbd').style.display=st.fbd?'':'none'};setF();fb.onclick=()=>{st.fbd=!st.fbd;setF();save()};
+tL.onchange=()=>{st.showL=tL.checked;save()};tK.onchange=()=>{st.showK=tK.checked;drawSprings();drawTable();save()};tT.onchange=()=>{st.teach=tT.checked;drawLoad()};
+
+/* table */
+function drawTable(){const tb=$('#tb');$('#tbEmpty').style.display=st.rows.length?'none':'block';
+tb.innerHTML=st.rows.map((r,i)=>{const s=SPR[r.s];const Ln=parseFloat(r.L);const dx=isFinite(Ln)?f1(Ln-L0):'';const F=r.m!=null&&!r.mag?(r.m/1000*G).toFixed(2):'?';
+return `<tr><td>${i+1}</td><td><span class="dot" style="background:${s.c}"></span>${s.n}</td><td>${esc(r.d)}</td><td>${r.m!=null?r.m:'?'}</td><td>${F}</td><td><input type="number" step="0.1" inputmode="decimal" data-r="${i}" value="${esc(r.L)}" aria-label="אורך במדידה ${i+1}"></td><td>${dx}</td><td><button class="x" data-x="${i}" aria-label="מחיקת שורה">×</button></td></tr>`}).join('');drawGraph()}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#tb').addEventListener('change',e=>{const i=e.target.dataset.r;if(i==null)return;st.rows[i].L=e.target.value;save();drawTable()});
+$('#tb').addEventListener('click',e=>{const i=e.target.dataset.x;if(i==null)return;st.rows.splice(+i,1);save();drawTable()});
+$('#rec').onclick=()=>{const unk=st.pan.some(k=>!K[k].known),lm=Lmax(),le=Leq(),rest=le>lm+1e-3;st.rows.push({s:st.spr,d:(desc()||'כף ריקה')+(rest?' (הכף נשענת!)':''),m:unk?null:Math.round(massKg()*1000),mag:st.mag||rest,L:st.showL?f1(Math.min(le,lm)):''});save();drawTable();
+if(!st.showL){const ins=document.querySelectorAll('#tb input');ins[ins.length-1].focus()}};
+$('#clear').onclick=()=>{if(!st.rows.length)return;const b=$('#clear');if(b.dataset.ok){st.rows=[];save();drawTable();b.textContent='מחיקת כל המדידות';delete b.dataset.ok}else{b.dataset.ok=1;b.textContent='ללחוץ שוב לאישור';setTimeout(()=>{b.textContent='מחיקת כל המדידות';delete b.dataset.ok},3000)}};
+$('#copy').onclick=async()=>{const head=['#','קפיץ','k (N/m)','על הכף','m (g)','F (N)','L (cm)','ΔL (cm)'];const lines=[head.join('\t')].concat(st.rows.map((r,i)=>{const Ln=parseFloat(r.L);return [i+1,SPR[r.s].n,st.showK?SPR[r.s].k:'?',r.d,r.m??'?',r.m!=null&&!r.mag?(r.m/1000*G).toFixed(2):'?',r.L,isFinite(Ln)?f1(Ln-L0):''].join('\t')}));
+try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='הועתק ✓'}catch(e){$('#copy').textContent='ההעתקה נחסמה'}setTimeout(()=>$('#copy').textContent='העתקת הטבלה',2000)};
+
+/* graph */
+$('#leg').innerHTML=SPR.map(s=>`<span><span class="dot" style="background:${s.c}"></span>קפיץ ${s.n}</span>`).join('');
+const gr=$('#graph');
+function drawGraph(){const W=gr.clientWidth||400,H=gr.clientHeight||300,ml=44,mb=38,mt=12,mr=14;const pts=st.rows.filter(r=>r.m!=null&&!r.mag&&isFinite(parseFloat(r.L))).map(r=>({x:r.m/1000*G,y:parseFloat(r.L)-L0,c:SPR[r.s].c}));
+const nice=v=>{const p=10**Math.floor(Math.log10(v)),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p};
+const xm=nice(Math.max(2,...pts.map(p=>p.x))*1.05),ym=nice(Math.max(10,...pts.map(p=>p.y))*1.05);
+const X=x=>ml+x/xm*(W-ml-mr),Y=y=>H-mb-y/ym*(H-mb-mt);let h='';
+for(let i=0;i<=5;i++){const xv=xm*i/5,yv=ym*i/5;h+=`<line x1="${X(xv)}" x2="${X(xv)}" y1="${mt}" y2="${H-mb}" stroke="var(--line)"/><text x="${X(xv)}" y="${H-mb+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${+xv.toFixed(2)}</text><line x1="${ml}" x2="${W-mr}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(yv)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${+yv.toFixed(2)}</text>`}
+h+=`<text x="${(W+ml)/2}" y="${H-4}" text-anchor="middle" font-size="13" fill="var(--ink)">F (N)</text><text x="12" y="${mt+4}" font-size="13" fill="var(--ink)" transform="rotate(-90 12 ${mt+4})" text-anchor="end">ΔL (cm)</text>`;
+h+=pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${p.c}" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+if(!pts.length)h+=`<text x="${(W+ml)/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="var(--mute)">רשמו מדידות עם משקולות כדי לראות נקודות</text>`;
+gr.setAttribute('viewBox',`0 0 ${W} ${H}`);gr.innerHTML=h}
+const ro=new ResizeObserver(drawGraph);ro.observe(gr);
+
+drawSprings();drawLoad();drawTable();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
